@@ -1,0 +1,55 @@
+<!-- // Create an HTML page that accepts a number and displays whether it is prime or not when a button is clicked. -->
+
+
+<html>
+    <head>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+
+    </head>
+    <body>
+        <div class="h-100 d-flex justify-content-center align-items-center">
+            <div class="w-50 border border-dark p-4">
+                <div class="row">
+                    <div class="col-4">Enter a number :</div>
+                    <div class="col"><input type="text" class="form-control" id="input"/></h1></div>
+                </div>
+
+                
+
+                <div class="row">
+                    <div class="col-4"><button class="btn btn-success" onclick="isPrime(document.getElementById('input').value) ">Print</button></div>
+                </div>
+
+                <div class="row pt-4">
+                    <div class="col-4">Result :</div>
+                    <div class="col" id="result"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            let result="";
+
+            function isPrime(n){
+                let cnt=0;
+                for(let i=2;i<=Math.sqrt(n);i++){
+                    if(n%i==0){
+                        cnt++;
+                    }
+                }
+                if(cnt==0){
+                    result= "Prime Number";
+                }else{
+                    result= "not a Prime Number ";
+                }
+                            document.getElementById('result').innerHTML="The number is "+result;
+
+            }
+        </script>
+    </body>
+</html>
