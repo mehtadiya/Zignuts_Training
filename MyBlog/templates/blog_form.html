@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if post %}Edit post{% else %}New post{% endif %} | MyBlog{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card auth-card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-1">
+                    <i class="bi {% if post %}bi-pencil-square{% else %}bi-plus-circle{% endif %} me-1 text-brand"></i>
+                    {% if post %}Edit your post{% else %}Write a new post{% endif %}
+                </h1>
+                <p class="text-secondary small mb-4">
+                    {% if post %}Update the details below and save your changes.{% else %}Share something with the community.{% endif %}
+                </p>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% include 'form_fields.html' %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-brand px-4">
+                            {% if post %}Save changes{% else %}Publish{% endif %}
+                        </button>
+                        <a href="{% if post %}{% url 'post_detail' post.id %}{% else %}{% url 'home' %}{% endif %}"
+                           class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

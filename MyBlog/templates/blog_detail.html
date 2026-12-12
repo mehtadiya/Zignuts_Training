@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | MyBlog{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <a href="{% url 'home' %}" class="text-decoration-none small">
+            <i class="bi bi-arrow-left"></i> Back to all posts
+        </a>
+
+        <article class="card auth-card shadow-sm mt-3">
+            {% if post.image %}
+                <img src="{{ post.image.url }}" class="detail-image" alt="{{ post.title }}">
+            {% endif %}
+
+            <div class="card-body p-4 p-md-5">
+                <h1 class="fw-bold mb-3">{{ post.title }}</h1>
+
+                <div class="d-flex align-items-center gap-3 text-secondary small mb-4">
+                    <span class="avatar avatar-sm">{{ post.author.username|first|upper }}</span>
+                    <div>
+                        <div class="fw-semibold text-body">{{ post.author.username }}</div>
+                        <div>
+                            {{ post.created_at|date:"d M Y" }}
+                            {% if post.updated_at|date:"d M Y H:i" != post.created_at|date:"d M Y H:i" %}
+                                &middot; updated {{ post.updated_at|date:"d M Y" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="post-content">{{ post.content|linebreaks }}</div>
+
+                {% if post.author == user %}
+                    <hr class="my-4">
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'post_update' post.id %}" class="btn btn-brand">
+                            <i class="bi bi-pencil-square me-1"></i>Edit
+                        </a>
+
+                        <form id="delete-form" method="post" action="{% url 'post_delete' post.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {% if post.author == user %}
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            const deleteForm = document.getElementById("delete-form");
+
+            deleteForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                Swal.fire({
+                    title: "Delete this post?",
+                    text: "This cannot be undone.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete it",
+                    confirmButtonColor: "#dc3545"
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        deleteForm.submit();
+                    }
+                });
+            });
+        </script>
+    {% endif %}
+{% endblock %}

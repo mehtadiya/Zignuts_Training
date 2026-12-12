@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+
+{% block title %}MyBlog | Home{% endblock %}
+
+{% block content %}
+
+    <section class="hero shadow-sm">
+        <h1>Stories, ideas and everything in between</h1>
+        <p class="mb-0">Read what the community is writing, or share your own post.</p>
+
+        <form class="search-box" method="get" action="{% url 'home' %}">
+            <div class="input-group">
+                <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search posts by title or content">
+                <button class="btn btn-dark" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </section>
+
+    {% if query %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Results for "{{ query }}"</h2>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">Clear search</a>
+        </div>
+    {% else %}
+        <h2 class="h5 mb-3">Latest posts</h2>
+    {% endif %}
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for post in page_obj %}
+            <div class="col">
+                <div class="card post-card h-100 {% if post.author == user %}my-post{% endif %}">
+
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+                    {% else %}
+                        <div class="img-placeholder"><i class="bi bi-image"></i></div>
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+                        {% if post.author == user %}
+                            <span class="badge text-bg-success align-self-start mb-2">Your post</span>
+                        {% endif %}
+
+                        <h3 class="card-title h6 fw-bold">
+                            <a href="{% url 'post_detail' post.id %}">{{ post.title }}</a>
+                        </h3>
+
+                        <p class="meta mb-2">
+                            <i class="bi bi-person"></i> {{ post.author.username }}
+                            &middot; {{ post.created_at|date:"d M Y" }}
+                        </p>
+
+                        <p class="card-text small text-secondary">{{ post.content|truncatewords:18 }}</p>
+
+                        <a href="{% url 'post_detail' post.id %}" class="btn btn-brand btn-sm mt-auto align-self-start">Read more</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center text-secondary py-5">
+                    <i class="bi bi-journal-x display-4"></i>
+                    <p class="mt-2 mb-0">No posts found.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Page navigation">
+            <ul class="pagination justify-content-center align-items-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+
+{% endblock %}
